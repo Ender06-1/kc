@@ -15,6 +15,8 @@
             go
             gofumpt
             gotools
+
+            nodejs_26
           ];
         };
       };

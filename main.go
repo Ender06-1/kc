@@ -4,18 +4,31 @@ import (
 	"log"
 	"net/http"
 
+	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 )
 
-type IngredientModel struct {
-	gorm.Model
-	Name     string `json:"name"`
-	BaseUnit string `json:"baseUnit"`
-	Quantity uint64 `json:"quantity"`
-	Kcal     uint64 `json:"kcal"`
+type Ingredient struct {
+	ID   int    `json:"id"`
+	Name string `json:"name"`
+	Unit string `json:"unit"`
+}
+
+type Recipe struct {
+	ID     int
+	Name   string
+	Amount int
+}
+
+type RecipeIngredient struct {
+	IngredientID int        `gorm:"primaryKey"`
+	Ingredient   Ingredient `gorm:"constraint:OnDelete:CASCADE"`
+	RecipeID     int        `gorm:"primaryKey"`
+	Recipe       Recipe     `gorm:"constraint:OnDelete:CASCADE"`
+	Quantity     int
 }
 
 func main() {
@@ -26,51 +39,49 @@ func main() {
 		log.Fatal(err)
 	}
 
-	if err := db.AutoMigrate(&IngredientModel{}); err != nil {
+	if err := db.AutoMigrate(
+		&Ingredient{},
+		&Recipe{},
+		&RecipeIngredient{},
+	); err != nil {
 		log.Fatal(err)
 	}
 
 	router := gin.Default()
+	router.Use(cors.Default())
 
-	router.GET("/ingredient", func(c *gin.Context) {
-		ctx := c.Request.Context()
+	router.GET("/ingredient", func(ctx *gin.Context) {
+		c := ctx.Request.Context()
 
-		ingredients, err := gorm.G[IngredientModel](db).Find(ctx)
+		ingredients, err := gorm.G[Ingredient](db).Find(c)
 		if err != nil {
-			c.String(http.StatusInternalServerError, "%v", err)
+			ctx.Status(http.StatusInternalServerError)
 			return
 		}
 
-		c.JSON(http.StatusOK, ingredients)
+		ctx.JSON(http.StatusOK, ingredients)
 	})
 
-	router.POST("/ingredient", func(c *gin.Context) {
-		ctx := c.Request.Context()
+	router.POST("/ingredient", func(ctx *gin.Context) {
+		c := ctx.Request.Context()
 
 		var cmd struct {
-			Name     string `json:"name"`
-			BaseUnit string `json:"baseUnit"`
-			Quantity uint64 `json:"quantity"`
-			Kcal     uint64 `json:"kcal"`
+			Name string `json:"name"`
+			Unit string `json:"unit"`
 		}
-		if err := c.BindJSON(&cmd); err != nil {
-			c.String(http.StatusInternalServerError, "%v", err)
+		if err := ctx.BindJSON(&cmd); err != nil {
+			ctx.Status(http.StatusBadRequest)
 			return
 		}
 
-		ingredient := IngredientModel{
-			Name:     cmd.Name,
-			BaseUnit: cmd.BaseUnit,
-			Quantity: cmd.Quantity,
-			Kcal:     cmd.Kcal,
-		}
+		ingredient := Ingredient{Name: cmd.Name, Unit: cmd.Unit}
 
-		if err := gorm.G[IngredientModel](db).Create(ctx, &ingredient); err != nil {
-			c.String(http.StatusInternalServerError, "%v", err)
+		if err := gorm.G[Ingredient](db).Create(c, &ingredient); err != nil {
+			ctx.Status(http.StatusInternalServerError)
 			return
 		}
 
-		c.JSON(http.StatusOK, ingredient)
+		ctx.JSON(http.StatusCreated, ingredient)
 	})
 
 	router.Run()
