@@ -8,6 +8,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useGetIngredients } from "@/hooks";
+import { Link } from "@tanstack/react-router";
 
 export function IngredientList() {
   const ingredients = useGetIngredients();
@@ -15,6 +16,8 @@ export function IngredientList() {
   if (ingredients.isError) return `Error: ${ingredients.error.message}`;
 
   if (ingredients.isPending) return <Spinner />;
+
+  if (ingredients.data.length === 0) return "No ingredients found.";
 
   return (
     <Table>
@@ -28,7 +31,11 @@ export function IngredientList() {
         {ingredients.data.map((ing, i) => {
           return (
             <TableRow key={i}>
-              <TableCell>{ing.name}</TableCell>
+              <TableCell>
+                <Link to="/ingredient/$id" params={{ id: ing.id.toString() }} className="underline">
+                  {ing.name}
+                </Link>
+              </TableCell>
               <TableCell>{ing.unit}</TableCell>
             </TableRow>
           );

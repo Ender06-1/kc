@@ -16,6 +16,8 @@ export function RecipeList() {
 
   if (recipes.isPending) return <Spinner />;
 
+  if (recipes.data.length === 0) return "No recipes found.";
+
   return (
     <Table>
       <TableHeader>

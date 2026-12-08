@@ -11,12 +11,12 @@ export interface Recipe {
   amount: number;
 }
 
-export const createIngredientCmdSchema = z.object({
+export const upsertIngredientCmdSchema = z.object({
   name: z.string(),
   unit: z.string(),
 });
 
-export type CreateIngredientCmd = z.infer<typeof createIngredientCmdSchema>;
+export type UpsertIngredientCmd = z.infer<typeof upsertIngredientCmdSchema>;
 
 export const createRecipeCmdSchema = z.object({
   name: z.string(),
@@ -34,12 +34,16 @@ export type CreateRecipeCmd = z.infer<typeof createRecipeCmdSchema>;
 export async function getIngredients() {
   const response = await fetch("http://localhost:8080/ingredient");
 
-  const ingredients: Ingredient[] = await response.json();
-
-  return ingredients;
+  return (await response.json()) as Ingredient[];
 }
 
-export async function createIngredient(cmd: CreateIngredientCmd) {
+export async function getIngredient(ingredientId: number) {
+  const response = await fetch(`http://localhost:8080/ingredient/${ingredientId}`);
+
+  return (await response.json()) as Ingredient;
+}
+
+export async function createIngredient(cmd: UpsertIngredientCmd) {
   await fetch("http://localhost:8080/ingredient", {
     method: "POST",
     headers: {
@@ -47,6 +51,20 @@ export async function createIngredient(cmd: CreateIngredientCmd) {
     },
     body: JSON.stringify(cmd),
   });
+}
+
+export async function editIngredient(ingredientId: number, cmd: UpsertIngredientCmd) {
+  await fetch(`http://localhost:8080/ingredient/${ingredientId}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(cmd),
+  });
+}
+
+export async function deleteIngredient(ingredientId: number) {
+  await fetch(`http://localhost:8080/ingredient/${ingredientId}`, { method: "DELETE" });
 }
 
 export async function getRecipes() {
