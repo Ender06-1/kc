@@ -39,7 +39,7 @@ type RecipeIngredient struct {
 }
 
 func main() {
-	db, err := gorm.Open(sqlite.Open("kc.db"), &gorm.Config{
+	db, err := gorm.Open(sqlite.Open("kc.db?_pragma=foreign_keys(1)"), &gorm.Config{
 		Logger: logger.Default.LogMode(logger.Info),
 	})
 	if err != nil {
