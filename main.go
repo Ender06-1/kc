@@ -18,17 +18,17 @@ type Ingredient struct {
 }
 
 type Recipe struct {
-	ID     int
-	Name   string
-	Amount int
+	ID     int    `json:"id"`
+	Name   string `json:"name"`
+	Amount uint   `json:"amount"`
 }
 
 type RecipeIngredient struct {
-	IngredientID int        `gorm:"primaryKey"`
-	Ingredient   Ingredient `gorm:"constraint:OnDelete:CASCADE"`
-	RecipeID     int        `gorm:"primaryKey"`
-	Recipe       Recipe     `gorm:"constraint:OnDelete:CASCADE"`
-	Quantity     int
+	IngredientID int        `gorm:"primaryKey" json:"ingredientId"`
+	Ingredient   Ingredient `gorm:"constraint:OnDelete:CASCADE" json:"ingredient"`
+	RecipeID     int        `gorm:"primaryKey" json:"recipeId"`
+	Recipe       Recipe     `gorm:"constraint:OnDelete:CASCADE" json:"recipe"`
+	Amount       uint       `json:"amount"`
 }
 
 func main() {
@@ -51,9 +51,7 @@ func main() {
 	router.Use(cors.Default())
 
 	router.GET("/ingredient", func(ctx *gin.Context) {
-		c := ctx.Request.Context()
-
-		ingredients, err := gorm.G[Ingredient](db).Find(c)
+		ingredients, err := gorm.G[Ingredient](db).Find(ctx)
 		if err != nil {
 			ctx.Status(http.StatusInternalServerError)
 			return
@@ -66,8 +64,8 @@ func main() {
 		c := ctx.Request.Context()
 
 		var cmd struct {
-			Name string `json:"name"`
-			Unit string `json:"unit"`
+			Name string
+			Unit string
 		}
 		if err := ctx.BindJSON(&cmd); err != nil {
 			ctx.Status(http.StatusBadRequest)
@@ -81,7 +79,54 @@ func main() {
 			return
 		}
 
-		ctx.JSON(http.StatusCreated, ingredient)
+		ctx.Status(http.StatusCreated)
+	})
+
+	router.GET("/recipe", func(ctx *gin.Context) {
+		recipes, err := gorm.G[Recipe](db).Find(ctx)
+		if err != nil {
+			ctx.Status(http.StatusInternalServerError)
+			return
+		}
+
+		ctx.JSON(http.StatusOK, recipes)
+	})
+
+	router.POST("/recipe", func(ctx *gin.Context) {
+		var cmd struct {
+			Name        string
+			Amount      uint
+			Ingredients []struct {
+				IngredientID int
+				Amount       uint
+			}
+		}
+		if err := ctx.BindJSON(&cmd); err != nil {
+			ctx.String(http.StatusBadRequest, "%v", err)
+			return
+		}
+
+		recipe := Recipe{Name: cmd.Name, Amount: cmd.Amount}
+		if err := gorm.G[Recipe](db).Create(ctx, &recipe); err != nil {
+			ctx.Status(http.StatusInternalServerError)
+			return
+		}
+
+		var recipeIngredients []RecipeIngredient
+		for _, ing := range cmd.Ingredients {
+			recipeIngredients = append(
+				recipeIngredients,
+				RecipeIngredient{IngredientID: ing.IngredientID, RecipeID: recipe.ID, Amount: ing.Amount},
+			)
+		}
+
+		if err := gorm.G[RecipeIngredient](db).CreateInBatches(ctx, &recipeIngredients, len(recipeIngredients)); err != nil {
+			gorm.G[Recipe](db).Where("id = ?", recipe.ID).Delete(ctx)
+			ctx.Status(http.StatusInternalServerError)
+			return
+		}
+
+		ctx.Status(http.StatusCreated)
 	})
 
 	router.Run()

@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query";
 import { Spinner } from "@/components/ui/spinner";
 import {
   Table,
@@ -8,27 +7,14 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import type { Ingredient } from "@/features/ingredient/types";
-
-async function getIngredients() {
-  const response = await fetch("http://localhost:8080/ingredient");
-
-  const ingredients = await response.json();
-
-  return ingredients as Ingredient[];
-}
+import { useGetIngredients } from "@/hooks";
 
 export function IngredientList() {
-  const {
-    isPending,
-    isError,
-    error,
-    data: ingredients,
-  } = useQuery({ queryKey: ["ingredients"], queryFn: getIngredients });
+  const ingredients = useGetIngredients();
 
-  if (isError) return error.message;
+  if (ingredients.isError) return `Error: ${ingredients.error.message}`;
 
-  if (isPending) return <Spinner />;
+  if (ingredients.isPending) return <Spinner />;
 
   return (
     <Table>
@@ -39,7 +25,7 @@ export function IngredientList() {
         </TableRow>
       </TableHeader>
       <TableBody>
-        {ingredients.map((ing, i) => {
+        {ingredients.data.map((ing, i) => {
           return (
             <TableRow key={i}>
               <TableCell>{ing.name}</TableCell>

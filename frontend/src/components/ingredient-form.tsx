@@ -1,38 +1,15 @@
-import { z } from "zod";
-import type { Ingredient } from "../types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "@tanstack/react-form";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "@tanstack/react-router";
-
-const createIngredientCmdSchema = z.object({
-  name: z.string(),
-  unit: z.string(),
-});
-
-type CreateIngredientCmd = z.infer<typeof createIngredientCmdSchema>;
+import { type CreateIngredientCmd, createIngredient, createIngredientCmdSchema } from "@/api";
 
 const createIngredientCmdDefault: CreateIngredientCmd = {
   name: "",
   unit: "",
 };
-
-async function createIngredient(cmd: CreateIngredientCmd) {
-  const response = await fetch("http://localhost:8080/ingredient", {
-    method: "POST",
-    headers: {
-      Accept: "application/json",
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(cmd),
-  });
-
-  const ingredient = await response.json();
-
-  return ingredient as Ingredient;
-}
 
 export function IngredientForm() {
   const navigate = useNavigate({ from: "/ingredient/add" });

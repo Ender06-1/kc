@@ -9,9 +9,17 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as IngredientIndexRouteImport } from './routes/ingredient/index'
 import { Route as IngredientAddRouteImport } from './routes/ingredient/add'
+import { Route as RecipeIndexRouteImport } from './routes/recipe/index'
+import { Route as RecipeAddRouteImport } from './routes/recipe/add'
 
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IngredientIndexRoute = IngredientIndexRouteImport.update({
   id: '/ingredient/',
   path: '/ingredient/',
@@ -22,35 +30,71 @@ const IngredientAddRoute = IngredientAddRouteImport.update({
   path: '/ingredient/add',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RecipeIndexRoute = RecipeIndexRouteImport.update({
+  id: '/recipe/',
+  path: '/recipe/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecipeAddRoute = RecipeAddRouteImport.update({
+  id: '/recipe/add',
+  path: '/recipe/add',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
+  '/': typeof IndexRoute
   '/ingredient/add': typeof IngredientAddRoute
+  '/recipe/add': typeof RecipeAddRoute
   '/ingredient/': typeof IngredientIndexRoute
+  '/recipe/': typeof RecipeIndexRoute
 }
 export interface FileRoutesByTo {
+  '/': typeof IndexRoute
   '/ingredient/add': typeof IngredientAddRoute
+  '/recipe/add': typeof RecipeAddRoute
   '/ingredient': typeof IngredientIndexRoute
+  '/recipe': typeof RecipeIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/': typeof IndexRoute
   '/ingredient/add': typeof IngredientAddRoute
+  '/recipe/add': typeof RecipeAddRoute
   '/ingredient/': typeof IngredientIndexRoute
+  '/recipe/': typeof RecipeIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/ingredient/add' | '/ingredient/'
+  fullPaths:
+    '/' | '/ingredient/add' | '/recipe/add' | '/ingredient/' | '/recipe/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/ingredient/add' | '/ingredient'
-  id: '__root__' | '/ingredient/add' | '/ingredient/'
+  to: '/' | '/ingredient/add' | '/recipe/add' | '/ingredient' | '/recipe'
+  id:
+    | '__root__'
+    | '/'
+    | '/ingredient/add'
+    | '/recipe/add'
+    | '/ingredient/'
+    | '/recipe/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  IndexRoute: typeof IndexRoute
   IngredientAddRoute: typeof IngredientAddRoute
+  RecipeAddRoute: typeof RecipeAddRoute
   IngredientIndexRoute: typeof IngredientIndexRoute
+  RecipeIndexRoute: typeof RecipeIndexRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ingredient/': {
       id: '/ingredient/'
       path: '/ingredient'
@@ -65,12 +109,29 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IngredientAddRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/recipe/': {
+      id: '/recipe/'
+      path: '/recipe'
+      fullPath: '/recipe/'
+      preLoaderRoute: typeof RecipeIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recipe/add': {
+      id: '/recipe/add'
+      path: '/recipe/add'
+      fullPath: '/recipe/add'
+      preLoaderRoute: typeof RecipeAddRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
   IngredientAddRoute: IngredientAddRoute,
+  RecipeAddRoute: RecipeAddRoute,
   IngredientIndexRoute: IngredientIndexRoute,
+  RecipeIndexRoute: RecipeIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

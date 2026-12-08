@@ -1,4 +1,4 @@
-import { IngredientList } from "@/features/ingredient/components/ingredient-list";
+import { IngredientList } from "@/components/ingredient-list";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/ingredient/")({
