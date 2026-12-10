@@ -2,16 +2,8 @@ import { useForm } from "@tanstack/react-form";
 import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import {
-  createIngredient,
-  editIngredient,
-  type UpsertIngredientCmd,
-  upsertIngredientCmdSchema,
-} from "@/api";
+import { type UpsertIngredientCmd, upsertIngredientCmdSchema } from "@/api";
 import { Spinner } from "./ui/spinner";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
-import { useGetIngredient } from "@/hooks";
 
 const upsertIngredientCmdDefault: UpsertIngredientCmd = {
   name: "",
@@ -19,83 +11,17 @@ const upsertIngredientCmdDefault: UpsertIngredientCmd = {
 };
 
 interface IngredientFormProps {
-  ingredientId?: number;
-}
-
-export function IngredientForm({ ingredientId }: IngredientFormProps) {
-  if (ingredientId === undefined) return <IngredientCreateForm />;
-  return <IngredientEditForm ingredientId={ingredientId} />;
-}
-
-function IngredientCreateForm() {
-  const navigate = useNavigate();
-
-  const queryClient = useQueryClient();
-
-  const create = useMutation({
-    mutationFn: createIngredient,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["ingredients"] });
-      navigate({ to: "/ingredient" });
-    },
-  });
-
-  return (
-    <IngredientUpsertForm
-      cmd={upsertIngredientCmdDefault}
-      onSubmit={async (cmd) => {
-        await create.mutateAsync(cmd);
-      }}
-    />
-  );
-}
-
-interface IngredientEditFormProps {
-  ingredientId: number;
-}
-
-function IngredientEditForm({ ingredientId }: IngredientEditFormProps) {
-  const navigate = useNavigate();
-
-  const queryClient = useQueryClient();
-
-  const ingredient = useGetIngredient(ingredientId);
-
-  const edit = useMutation({
-    mutationFn: ({ ingredientId, cmd }: { ingredientId: number; cmd: UpsertIngredientCmd }) =>
-      editIngredient(ingredientId, cmd),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["ingredients"] });
-      navigate({ to: "/ingredient" });
-    },
-  });
-
-  if (ingredient.isError) return `Error: ${ingredient.error.message}`;
-
-  if (ingredient.isPending) return <Spinner />;
-
-  const cmd = { name: ingredient.data.name, unit: ingredient.data.unit };
-
-  return (
-    <IngredientUpsertForm
-      cmd={cmd}
-      onSubmit={async (cmd) => edit.mutateAsync({ ingredientId, cmd })}
-    />
-  );
-}
-
-interface IngredientUpsertFormProps {
-  cmd: UpsertIngredientCmd;
+  cmd?: UpsertIngredientCmd;
   onSubmit: (cmd: UpsertIngredientCmd) => Promise<void>;
 }
 
-function IngredientUpsertForm({ cmd, onSubmit }: IngredientUpsertFormProps) {
+export function IngredientForm({ cmd, onSubmit }: IngredientFormProps) {
   const form = useForm({
-    defaultValues: cmd,
+    defaultValues: cmd ?? upsertIngredientCmdDefault,
     validators: { onSubmit: upsertIngredientCmdSchema },
     onSubmit: async ({ value, formApi }) => {
       await onSubmit(value);
-      formApi.reset(upsertIngredientCmdDefault);
+      formApi.reset();
     },
   });
 

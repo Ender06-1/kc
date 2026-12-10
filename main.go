@@ -10,12 +10,12 @@ import (
 	"gorm.io/gorm/logger"
 )
 
-type RecipeIngredient struct {
-	IngredientID int        `gorm:"primaryKey" json:"ingredientId"`
-	Ingredient   Ingredient `gorm:"constraint:OnDelete:CASCADE" json:"ingredient"`
-	RecipeID     int        `gorm:"primaryKey" json:"recipeId"`
-	Recipe       Recipe     `gorm:"constraint:OnDelete:CASCADE" json:"recipe"`
-	Amount       uint       `json:"amount"`
+func Map[T, U any](s []T, mapper func(T) U) []U {
+	res := make([]U, 0, len(s))
+	for _, e := range s {
+		res = append(res, mapper(e))
+	}
+	return res
 }
 
 func main() {

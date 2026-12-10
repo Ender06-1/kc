@@ -1,16 +1,44 @@
+import { editIngredient, type UpsertIngredientCmd } from "@/api";
 import { IngredientForm } from "@/components/ingredient-form";
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { Spinner } from "@/components/ui/spinner";
+import { useGetIngredient } from "@/hooks";
+import { useMutation } from "@tanstack/react-query";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/ingredient/$id/edit")({
   component: RouteComponent,
+  params: {
+    parse: ({ id }) => {
+      const res = Number(id);
+      if (!Number.isInteger(res)) return false;
+      return { id: Number(id) };
+    },
+    stringify: ({ id }) => ({ id: String(id) }),
+  },
 });
 
 function RouteComponent() {
   const { id } = Route.useParams();
 
-  const realId = Number(id);
+  const navigate = useNavigate();
 
-  if (isNaN(realId)) throw notFound();
+  const edit = useMutation({
+    mutationFn: (cmd: UpsertIngredientCmd) => editIngredient(id, cmd),
+    onSuccess: () => {
+      navigate({ to: "/ingredient/$id", params: { id } });
+    },
+  });
 
-  return <IngredientForm ingredientId={realId} />;
+  const ingredient = useGetIngredient(id);
+
+  if (ingredient.isError) return `Error: ${ingredient.error.message}`;
+
+  if (ingredient.isPending) return <Spinner />;
+
+  const cmd: UpsertIngredientCmd = {
+    name: ingredient.data.name,
+    unit: ingredient.data.unit,
+  };
+
+  return <IngredientForm cmd={cmd} onSubmit={(cmd) => edit.mutateAsync(cmd)} />;
 }

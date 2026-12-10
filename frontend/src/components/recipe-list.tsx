@@ -6,17 +6,15 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Spinner } from "./ui/spinner";
-import { useGetRecipes } from "@/hooks";
+import type { RecipeDto } from "@/api";
+import { Link } from "@tanstack/react-router";
 
-export function RecipeList() {
-  const recipes = useGetRecipes();
+interface RecipeListProps {
+  recipes: RecipeDto[];
+}
 
-  if (recipes.isError) return `Error: ${recipes.error.message}`;
-
-  if (recipes.isPending) return <Spinner />;
-
-  if (recipes.data.length === 0) return "No recipes found.";
+export function RecipeList({ recipes }: RecipeListProps) {
+  if (recipes.length === 0) return "No recipes.";
 
   return (
     <Table>
@@ -26,9 +24,13 @@ export function RecipeList() {
         </TableRow>
       </TableHeader>
       <TableBody>
-        {recipes.data.map((r, i) => (
+        {recipes.map((recipe, i) => (
           <TableRow key={i}>
-            <TableCell>{r.name}</TableCell>
+            <TableCell>
+              <Link to="/recipe/$id" params={{ id: recipe.id }} className="underline">
+                {recipe.name}
+              </Link>
+            </TableCell>
           </TableRow>
         ))}
       </TableBody>

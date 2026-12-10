@@ -16,6 +16,8 @@ import { Route as RecipeIndexRouteImport } from './routes/recipe/index'
 import { Route as RecipeAddRouteImport } from './routes/recipe/add'
 import { Route as IngredientIdIndexRouteImport } from './routes/ingredient/$id/index'
 import { Route as IngredientIdEditRouteImport } from './routes/ingredient/$id/edit'
+import { Route as RecipeIdIndexRouteImport } from './routes/recipe/$id/index'
+import { Route as RecipeIdEditRouteImport } from './routes/recipe/$id/edit'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -52,6 +54,16 @@ const IngredientIdEditRoute = IngredientIdEditRouteImport.update({
   path: '/ingredient/$id/edit',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RecipeIdIndexRoute = RecipeIdIndexRouteImport.update({
+  id: '/recipe/$id/',
+  path: '/recipe/$id/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecipeIdEditRoute = RecipeIdEditRouteImport.update({
+  id: '/recipe/$id/edit',
+  path: '/recipe/$id/edit',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -60,7 +72,9 @@ export interface FileRoutesByFullPath {
   '/ingredient/': typeof IngredientIndexRoute
   '/recipe/': typeof RecipeIndexRoute
   '/ingredient/$id/edit': typeof IngredientIdEditRoute
+  '/recipe/$id/edit': typeof RecipeIdEditRoute
   '/ingredient/$id/': typeof IngredientIdIndexRoute
+  '/recipe/$id/': typeof RecipeIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -69,7 +83,9 @@ export interface FileRoutesByTo {
   '/ingredient': typeof IngredientIndexRoute
   '/recipe': typeof RecipeIndexRoute
   '/ingredient/$id/edit': typeof IngredientIdEditRoute
+  '/recipe/$id/edit': typeof RecipeIdEditRoute
   '/ingredient/$id': typeof IngredientIdIndexRoute
+  '/recipe/$id': typeof RecipeIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -79,7 +95,9 @@ export interface FileRoutesById {
   '/ingredient/': typeof IngredientIndexRoute
   '/recipe/': typeof RecipeIndexRoute
   '/ingredient/$id/edit': typeof IngredientIdEditRoute
+  '/recipe/$id/edit': typeof RecipeIdEditRoute
   '/ingredient/$id/': typeof IngredientIdIndexRoute
+  '/recipe/$id/': typeof RecipeIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -90,7 +108,9 @@ export interface FileRouteTypes {
     | '/ingredient/'
     | '/recipe/'
     | '/ingredient/$id/edit'
+    | '/recipe/$id/edit'
     | '/ingredient/$id/'
+    | '/recipe/$id/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -99,7 +119,9 @@ export interface FileRouteTypes {
     | '/ingredient'
     | '/recipe'
     | '/ingredient/$id/edit'
+    | '/recipe/$id/edit'
     | '/ingredient/$id'
+    | '/recipe/$id'
   id:
     | '__root__'
     | '/'
@@ -108,7 +130,9 @@ export interface FileRouteTypes {
     | '/ingredient/'
     | '/recipe/'
     | '/ingredient/$id/edit'
+    | '/recipe/$id/edit'
     | '/ingredient/$id/'
+    | '/recipe/$id/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -118,7 +142,9 @@ export interface RootRouteChildren {
   IngredientIndexRoute: typeof IngredientIndexRoute
   RecipeIndexRoute: typeof RecipeIndexRoute
   IngredientIdEditRoute: typeof IngredientIdEditRoute
+  RecipeIdEditRoute: typeof RecipeIdEditRoute
   IngredientIdIndexRoute: typeof IngredientIdIndexRoute
+  RecipeIdIndexRoute: typeof RecipeIdIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -172,6 +198,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IngredientIdEditRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/recipe/$id/': {
+      id: '/recipe/$id/'
+      path: '/recipe/$id'
+      fullPath: '/recipe/$id/'
+      preLoaderRoute: typeof RecipeIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recipe/$id/edit': {
+      id: '/recipe/$id/edit'
+      path: '/recipe/$id/edit'
+      fullPath: '/recipe/$id/edit'
+      preLoaderRoute: typeof RecipeIdEditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -182,7 +222,9 @@ const rootRouteChildren: RootRouteChildren = {
   IngredientIndexRoute: IngredientIndexRoute,
   RecipeIndexRoute: RecipeIndexRoute,
   IngredientIdEditRoute: IngredientIdEditRoute,
+  RecipeIdEditRoute: RecipeIdEditRoute,
   IngredientIdIndexRoute: IngredientIdIndexRoute,
+  RecipeIdIndexRoute: RecipeIdIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

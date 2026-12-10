@@ -1,11 +1,9 @@
-import { useMutation } from "@tanstack/react-query";
 import { useForm } from "@tanstack/react-form";
 import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { type CreateRecipeCmd, type Ingredient, createRecipe, createRecipeCmdSchema } from "@/api";
+import { type UpsertRecipeCmd, type IngredientDto, upsertRecipeCmdSchema } from "@/api";
 import { Spinner } from "./ui/spinner";
-import { useGetIngredients } from "@/hooks";
 import {
   Combobox,
   ComboboxContent,
@@ -14,38 +12,28 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "@/components/ui/combobox";
-import { useNavigate } from "@tanstack/react-router";
 
-const createRecipeCmdDefault: CreateRecipeCmd = {
+const upsertRecipeCmdDefault: UpsertRecipeCmd = {
   name: "",
   amount: 0,
   ingredients: [],
 };
 
-export function RecipeForm() {
-  const navigate = useNavigate();
+interface RecipeFormProps {
+  cmd?: UpsertRecipeCmd;
+  ingredients: IngredientDto[];
+  onSubmit: (cmd: UpsertRecipeCmd) => void;
+}
 
-  const create = useMutation({
-    mutationFn: createRecipe,
-    onSuccess: () => {
-      navigate({ to: "/recipe" });
-    },
-  });
-
-  const ingredients = useGetIngredients();
-
+export function RecipeForm({ cmd, ingredients, onSubmit }: RecipeFormProps) {
   const form = useForm({
-    defaultValues: createRecipeCmdDefault,
-    validators: { onSubmit: createRecipeCmdSchema },
-    onSubmit: async ({ value, formApi }) => {
-      await create.mutateAsync(value);
+    defaultValues: cmd ?? upsertRecipeCmdDefault,
+    validators: { onSubmit: upsertRecipeCmdSchema },
+    onSubmit: ({ value, formApi }) => {
+      onSubmit(value);
       formApi.reset();
     },
   });
-
-  if (ingredients.isError) return `Error: ${ingredients.error.message}`;
-
-  if (ingredients.isPending) return <Spinner />;
 
   return (
     <form
@@ -106,9 +94,10 @@ export function RecipeForm() {
 
                       return (
                         <>
-                          <Combobox<Ingredient>
-                            items={ingredients.data}
+                          <Combobox<IngredientDto>
+                            items={ingredients}
                             itemToStringLabel={(ing) => ing.name}
+                            value={ingredients.find((i) => i.id === subField.state.value) ?? null}
                             onValueChange={(ing) => {
                               if (ing === null) return;
                               subField.handleChange(ing.id);
@@ -118,7 +107,7 @@ export function RecipeForm() {
                             <ComboboxContent>
                               <ComboboxEmpty>No ingredients found.</ComboboxEmpty>
                               <ComboboxList>
-                                {(item: Ingredient) => (
+                                {(item: IngredientDto) => (
                                   <ComboboxItem key={item.id} value={item}>
                                     {item.name}
                                   </ComboboxItem>
@@ -164,12 +153,10 @@ export function RecipeForm() {
       <form.Subscribe selector={(s) => [s.canSubmit, s.isSubmitting] as const}>
         {([canSubmit, isSubmitting]) => (
           <Button type="submit" disabled={!canSubmit || isSubmitting}>
-            {isSubmitting ? <Spinner /> : "Create"}
+            {isSubmitting ? <Spinner /> : "Submit"}
           </Button>
         )}
       </form.Subscribe>
-
-      {create.isError && <p>{`Error: ${create.error.message}`}</p>}
     </form>
   );
 }

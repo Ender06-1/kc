@@ -1,10 +1,34 @@
+import { createRecipe } from "@/api";
 import { RecipeForm } from "@/components/recipe-form";
-import { createFileRoute } from "@tanstack/react-router";
+import { Spinner } from "@/components/ui/spinner";
+import { useGetIngredients } from "@/hooks";
+import { useMutation } from "@tanstack/react-query";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/recipe/add")({
   component: RouteComponent,
 });
 
 function RouteComponent() {
-  return <RecipeForm />;
+  const navigate = useNavigate();
+  const ingredients = useGetIngredients();
+  const create = useMutation({
+    mutationFn: createRecipe,
+    onSuccess: () => {
+      navigate({ to: "/recipe" });
+    },
+  });
+
+  if (ingredients.isError) return `Error: ${ingredients.error.message}`;
+
+  if (ingredients.isPending) return <Spinner />;
+
+  return (
+    <RecipeForm
+      ingredients={ingredients.data}
+      onSubmit={async (cmd) => {
+        create.mutateAsync(cmd);
+      }}
+    />
+  );
 }

@@ -10,14 +10,28 @@ import (
 )
 
 type Ingredient struct {
-	ID   int    `json:"id"`
-	Name string `json:"name"`
-	Unit string `json:"unit"`
+	gorm.Model
+	Name string
+	Unit string
 }
 
 type UpsertIngredientCmd struct {
 	Name string
 	Unit string
+}
+
+type IngredientDto struct {
+	Id   uint   `json:"id"`
+	Name string `json:"name"`
+	Unit string `json:"unit"`
+}
+
+func makeIngredientDto(ingredient Ingredient) IngredientDto {
+	return IngredientDto{
+		Id:   ingredient.ID,
+		Name: ingredient.Name,
+		Unit: ingredient.Unit,
+	}
 }
 
 func registerIngredientRoutes(router *gin.Engine, db *gorm.DB) {
@@ -28,11 +42,13 @@ func registerIngredientRoutes(router *gin.Engine, db *gorm.DB) {
 			return
 		}
 
-		ctx.JSON(http.StatusOK, ingredients)
+		dtos := Map(ingredients, makeIngredientDto)
+
+		ctx.JSON(http.StatusOK, dtos)
 	})
 
 	router.GET("/ingredient/:id", func(ctx *gin.Context) {
-		id, err := strconv.ParseInt(ctx.Param("id"), 10, 64)
+		id, err := strconv.ParseUint(ctx.Param("id"), 10, 64)
 		if err != nil {
 			ctx.Status(http.StatusNotFound)
 			return
@@ -48,7 +64,9 @@ func registerIngredientRoutes(router *gin.Engine, db *gorm.DB) {
 			return
 		}
 
-		ctx.JSON(http.StatusOK, ingredient)
+		dto := makeIngredientDto(ingredient)
+
+		ctx.JSON(http.StatusOK, dto)
 	})
 
 	router.POST("/ingredient", func(ctx *gin.Context) {

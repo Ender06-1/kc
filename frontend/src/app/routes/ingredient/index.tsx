@@ -1,4 +1,6 @@
 import { IngredientList } from "@/components/ingredient-list";
+import { Spinner } from "@/components/ui/spinner";
+import { useGetIngredients } from "@/hooks";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/ingredient/")({
@@ -6,5 +8,11 @@ export const Route = createFileRoute("/ingredient/")({
 });
 
 function RouteComponent() {
-  return <IngredientList />;
+  const ingredients = useGetIngredients();
+
+  if (ingredients.isError) return `Error: ${ingredients.error.message}`;
+
+  if (ingredients.isPending) return <Spinner />;
+
+  return <IngredientList ingredients={ingredients.data} />;
 }

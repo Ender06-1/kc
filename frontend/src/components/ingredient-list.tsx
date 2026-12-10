@@ -1,4 +1,4 @@
-import { Spinner } from "@/components/ui/spinner";
+import type { IngredientDto } from "@/api";
 import {
   Table,
   TableBody,
@@ -7,17 +7,14 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { useGetIngredients } from "@/hooks";
 import { Link } from "@tanstack/react-router";
 
-export function IngredientList() {
-  const ingredients = useGetIngredients();
+interface IngredientListProps {
+  ingredients: IngredientDto[];
+}
 
-  if (ingredients.isError) return `Error: ${ingredients.error.message}`;
-
-  if (ingredients.isPending) return <Spinner />;
-
-  if (ingredients.data.length === 0) return "No ingredients found.";
+export function IngredientList({ ingredients }: IngredientListProps) {
+  if (ingredients.length === 0) return "No ingredients.";
 
   return (
     <Table>
@@ -28,11 +25,11 @@ export function IngredientList() {
         </TableRow>
       </TableHeader>
       <TableBody>
-        {ingredients.data.map((ing, i) => {
+        {ingredients.map((ing, i) => {
           return (
             <TableRow key={i}>
               <TableCell>
-                <Link to="/ingredient/$id" params={{ id: ing.id.toString() }} className="underline">
+                <Link to="/ingredient/$id" params={{ id: ing.id }} className="underline">
                   {ing.name}
                 </Link>
               </TableCell>

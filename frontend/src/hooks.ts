@@ -1,4 +1,4 @@
-import { getIngredient, getIngredients, getRecipes } from "@/api";
+import { getIngredient, getIngredients, getRecipe, getRecipes } from "@/api";
 import { useQuery } from "@tanstack/react-query";
 
 export function useGetIngredients() {
@@ -14,4 +14,11 @@ export function useGetIngredient(ingredientId: number) {
 
 export function useGetRecipes() {
   return useQuery({ queryKey: ["recipes"], queryFn: getRecipes });
+}
+
+export function useGetRecipe(recipeId: number) {
+  return useQuery({
+    queryKey: ["recipe", recipeId],
+    queryFn: () => getRecipe(recipeId),
+  });
 }

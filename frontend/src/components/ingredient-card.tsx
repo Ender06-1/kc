@@ -1,51 +1,34 @@
-import { useGetIngredient } from "@/hooks";
-import { Spinner } from "@/components/ui/spinner";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ButtonGroup } from "./ui/button-group";
+import { ButtonGroup } from "@/components/ui/button-group";
 import { Button } from "@/components/ui/button";
 import { SquarePen, Trash } from "lucide-react";
-import { useMutation } from "@tanstack/react-query";
-import { deleteIngredient } from "@/api";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
+import type { IngredientDto } from "@/api";
 
 interface IngredientInfoProps {
-  ingredientId: number;
+  ingredient: IngredientDto;
+  onDelete: () => void;
 }
 
-export function IngredientCard({ ingredientId }: IngredientInfoProps) {
-  const navigate = useNavigate();
-
-  const ingredient = useGetIngredient(ingredientId);
-
-  const del = useMutation({
-    mutationFn: deleteIngredient,
-    onSuccess: () => {
-      navigate({ to: "/ingredient" });
-    },
-  });
-
-  if (ingredient.isError) return `Error: ${ingredient.error.message}`;
-
-  if (ingredient.isPending) return <Spinner />;
-
+export function IngredientCard({ ingredient, onDelete }: IngredientInfoProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{ingredient.data.name}</CardTitle>
+        <CardTitle>{ingredient.name}</CardTitle>
         <CardAction>
           <ButtonGroup>
             <Button variant="outline" asChild>
-              <Link to="/ingredient/$id/edit" params={{ id: ingredientId.toString() }}>
+              <Link to="/ingredient/$id/edit" params={{ id: ingredient.id }}>
                 <SquarePen />
               </Link>
             </Button>
-            <Button variant="destructive" onClick={async () => await del.mutateAsync(ingredientId)}>
+            <Button variant="destructive" onClick={onDelete}>
               <Trash />
             </Button>
           </ButtonGroup>
         </CardAction>
       </CardHeader>
-      <CardContent>{`Unit: ${ingredient.data.unit}`}</CardContent>
+      <CardContent>{`Unit: ${ingredient.unit}`}</CardContent>
     </Card>
   );
 }
