@@ -1,9 +1,10 @@
 import { useForm } from "@tanstack/react-form";
-import { FieldError } from "@/components/ui/field";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { type UpsertIngredientCmd, upsertIngredientCmdSchema } from "@/api";
-import { Spinner } from "./ui/spinner";
+import { Spinner } from "@/components/ui/spinner";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 
 const upsertIngredientCmdDefault: UpsertIngredientCmd = {
   name: "",
@@ -12,70 +13,83 @@ const upsertIngredientCmdDefault: UpsertIngredientCmd = {
 
 interface IngredientFormProps {
   cmd?: UpsertIngredientCmd;
-  onSubmit: (cmd: UpsertIngredientCmd) => Promise<void>;
+  onSubmit: (cmd: UpsertIngredientCmd) => void;
 }
 
 export function IngredientForm({ cmd, onSubmit }: IngredientFormProps) {
+  const formId = "ingredient-form";
+
   const form = useForm({
     defaultValues: cmd ?? upsertIngredientCmdDefault,
     validators: { onSubmit: upsertIngredientCmdSchema },
-    onSubmit: async ({ value, formApi }) => {
-      await onSubmit(value);
+    onSubmit: ({ value, formApi }) => {
+      onSubmit(value);
       formApi.reset();
     },
   });
 
   return (
-    <form
-      id="create-ingredient-form"
-      onSubmit={(e) => {
-        e.preventDefault();
-        form.handleSubmit();
-      }}
-    >
-      <form.Field
-        name="name"
-        children={(field) => {
-          const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+    <Card className="min-w-80">
+      <CardHeader>
+        <CardTitle>{cmd ? "Edit an ingredient" : "Create a new ingredient"}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <form
+          id={formId}
+          onSubmit={(e) => {
+            e.preventDefault();
+            form.handleSubmit();
+          }}
+        >
+          <FieldGroup>
+            <form.Field name="name">
+              {(field) => {
+                const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
 
-          return (
-            <>
-              <Input
-                id={field.name}
-                value={field.state.value}
-                onChange={(e) => field.handleChange(e.target.value)}
-                aria-invalid={isInvalid}
-              />
-              {isInvalid && <FieldError errors={field.state.meta.errors} />}
-            </>
-          );
-        }}
-      />
-      <form.Field
-        name="unit"
-        children={(field) => {
-          const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+                return (
+                  <Field>
+                    <FieldLabel htmlFor={field.name}>Name</FieldLabel>
+                    <Input
+                      id={field.name}
+                      value={field.state.value}
+                      onChange={(e) => field.handleChange(e.target.value)}
+                      aria-invalid={isInvalid}
+                    />
+                    {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                  </Field>
+                );
+              }}
+            </form.Field>
+            <form.Field name="unit">
+              {(field) => {
+                const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
 
-          return (
-            <>
-              <Input
-                id={field.name}
-                value={field.state.value}
-                onChange={(e) => field.handleChange(e.target.value)}
-                aria-invalid={isInvalid}
-              />
-              {isInvalid && <FieldError errors={field.state.meta.errors} />}
-            </>
-          );
-        }}
-      />
-      <form.Subscribe selector={(s) => [s.canSubmit, s.isSubmitting] as const}>
-        {([canSubmit, isSubmitting]) => (
-          <Button type="submit" disabled={!canSubmit || isSubmitting}>
-            {isSubmitting ? <Spinner /> : "Submit"}
-          </Button>
-        )}
-      </form.Subscribe>
-    </form>
+                return (
+                  <Field aria-invalid={isInvalid}>
+                    <FieldLabel htmlFor={field.name}>Unit</FieldLabel>
+                    <Input
+                      id={field.name}
+                      value={field.state.value}
+                      onChange={(e) => field.handleChange(e.target.value)}
+                      aria-invalid={isInvalid}
+                    />
+                    {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                  </Field>
+                );
+              }}
+            </form.Field>
+          </FieldGroup>
+        </form>
+      </CardContent>
+      <CardFooter>
+        <form.Subscribe selector={(s) => [s.canSubmit, s.isSubmitting] as const}>
+          {([canSubmit, isSubmitting]) => (
+            <Button type="submit" form={formId} disabled={!canSubmit || isSubmitting}>
+              {isSubmitting ? <Spinner /> : "Submit"}
+            </Button>
+          )}
+        </form.Subscribe>
+      </CardFooter>
+    </Card>
   );
 }

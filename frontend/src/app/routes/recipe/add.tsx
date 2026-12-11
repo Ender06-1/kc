@@ -24,11 +24,8 @@ function RouteComponent() {
   if (ingredients.isPending) return <Spinner />;
 
   return (
-    <RecipeForm
-      ingredients={ingredients.data}
-      onSubmit={async (cmd) => {
-        create.mutateAsync(cmd);
-      }}
-    />
+    <div className="flex h-full items-center justify-center">
+      <RecipeForm ingredients={ingredients.data} onSubmit={(cmd) => create.mutate(cmd)} />
+    </div>
   );
 }

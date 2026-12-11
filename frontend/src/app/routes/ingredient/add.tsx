@@ -18,10 +18,8 @@ function RouteComponent() {
   });
 
   return (
-    <IngredientForm
-      onSubmit={async (cmd) => {
-        await create.mutateAsync(cmd);
-      }}
-    />
+    <div className="flex h-full items-center justify-center">
+      <IngredientForm onSubmit={(cmd) => create.mutateAsync(cmd)} />
+    </div>
   );
 }

@@ -14,7 +14,7 @@ import (
 type Recipe struct {
 	gorm.Model
 	Name        string
-	Amount      uint
+	Servings    uint
 	Ingredients []RecipeIngredient `gorm:"constraint:OnDelete:CASCADE"`
 }
 
@@ -22,21 +22,21 @@ type RecipeIngredient struct {
 	IngredientID uint       `gorm:"primaryKey"`
 	RecipeID     uint       `gorm:"primaryKey"`
 	Ingredient   Ingredient `gorm:"constraint:OnDelete:CASCADE"`
-	Amount       uint
+	Amount       float64
 }
 
 type UpsertRecipeCmd struct {
 	Name        string `json:"name"`
 	Amount      uint   `json:"amount"`
 	Ingredients []struct {
-		IngredientID uint `json:"ingredientId"`
-		Amount       uint `json:"amount"`
+		IngredientID uint    `json:"ingredientId"`
+		Amount       float64 `json:"amount"`
 	} `json:"ingredients"`
 }
 
 type RecipeIngredientDto struct {
 	Ingredient IngredientDto `json:"ingredient"`
-	Amount     uint          `json:"amount"`
+	Amount     float64       `json:"amount"`
 }
 
 type RecipeDto struct {
@@ -61,7 +61,7 @@ func makeRecipeDto(recipe Recipe) (RecipeDto, error) {
 	dto := RecipeDto{
 		Id:          recipe.ID,
 		Name:        recipe.Name,
-		Amount:      recipe.Amount,
+		Amount:      recipe.Servings,
 		Ingredients: riDtos,
 	}
 
@@ -129,7 +129,7 @@ func registerRecipeRoutes(router *gin.Engine, db *gorm.DB) {
 			return
 		}
 
-		recipe := Recipe{Name: cmd.Name, Amount: cmd.Amount}
+		recipe := Recipe{Name: cmd.Name, Servings: cmd.Amount}
 		if err := gorm.G[Recipe](db).Create(ctx, &recipe); err != nil {
 			ctx.Status(http.StatusInternalServerError)
 			log.Print(err)
@@ -171,7 +171,7 @@ func registerRecipeRoutes(router *gin.Engine, db *gorm.DB) {
 			return
 		}
 
-		recipe := Recipe{Name: cmd.Name, Amount: cmd.Amount}
+		recipe := Recipe{Name: cmd.Name, Servings: cmd.Amount}
 		if _, err := gorm.G[Recipe](db).Where("id = ?", id).Updates(ctx, recipe); err != nil {
 			ctx.Status(http.StatusInternalServerError)
 			log.Print(err)

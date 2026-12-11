@@ -19,21 +19,22 @@ export interface RecipeDto {
 }
 
 export const upsertIngredientCmdSchema = z.object({
-  name: z.string(),
-  unit: z.string(),
+  name: z.string().min(1),
+  unit: z.string().min(1),
 });
 
 export type UpsertIngredientCmd = z.infer<typeof upsertIngredientCmdSchema>;
 
 export const upsertRecipeCmdSchema = z.object({
-  name: z.string(),
-  amount: z.number(),
+  name: z.string().min(1),
+  amount: z.int().positive(),
   ingredients: z
     .object({
-      ingredientId: z.number(),
-      amount: z.number(),
+      ingredientId: z.number().positive(),
+      amount: z.float64().positive(),
     })
-    .array(),
+    .array()
+    .min(1),
 });
 
 export type UpsertRecipeCmd = z.infer<typeof upsertRecipeCmdSchema>;

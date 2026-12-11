@@ -25,7 +25,7 @@ function RouteComponent() {
   const edit = useMutation({
     mutationFn: (cmd: UpsertRecipeCmd) => editRecipe(id, cmd),
     onSuccess: () => {
-      navigate({ to: "/recipe/$id", params: { id } });
+      navigate({ to: "/recipe" });
     },
   });
 
@@ -45,6 +45,8 @@ function RouteComponent() {
   };
 
   return (
-    <RecipeForm cmd={cmd} ingredients={ingredients.data} onSubmit={(cmd) => edit.mutate(cmd)} />
+    <div className="flex h-full items-center justify-center">
+      <RecipeForm cmd={cmd} ingredients={ingredients.data} onSubmit={(cmd) => edit.mutate(cmd)} />
+    </div>
   );
 }

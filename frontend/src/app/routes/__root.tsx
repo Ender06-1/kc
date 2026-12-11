@@ -49,7 +49,9 @@ function RootComponent() {
       </Sidebar>
       <SidebarInset>
         <SidebarTrigger />
-        <Outlet />
+        <div className="h-full">
+          <Outlet />
+        </div>
       </SidebarInset>
     </>
   );
